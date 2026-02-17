@@ -200,10 +200,15 @@ function bindModalEvents(){
 function openModal(item){
   if (!item) return;
 
-  // lock scroll
+  // ===== Scrollbar width hisoblab layout siljimasin =====
+  const sbw = window.innerWidth - document.documentElement.clientWidth;
+  document.documentElement.style.setProperty("--sbw", `${sbw}px`);
+
+  // scrollni bloklaymiz
   document.body.classList.add("modal-open");
 
-  elModalCrumbs.textContent = `Asosiy • Menyu • ${String(item.category ?? "").trim() || ""}`;
+  elModalCrumbs.textContent =
+    `Asosiy • Menyu • ${String(item.category ?? "").trim() || ""}`;
 
   elModalImg.src = normalizeImageUrl(item.image_url);
   elModalImg.alt = item.name || "";
@@ -217,5 +222,22 @@ function openModal(item){
 
 function closeModal(){
   elModal.classList.add("hidden");
+
+  // scrollni qayta yoqamiz
   document.body.classList.remove("modal-open");
+
+  // scrollbar paddingni olib tashlaymiz
+  document.documentElement.style.setProperty("--sbw", "0px");
 }
+
+
+setHeaderHeight();
+window.addEventListener("resize", setHeaderHeight);
+
+function setHeaderHeight(){
+  const header = document.getElementById("siteHeader");
+  if (!header) return;
+  const h = header.getBoundingClientRect().height;
+  document.documentElement.style.setProperty("--headerH", `${Math.ceil(h)}px`);
+}
+

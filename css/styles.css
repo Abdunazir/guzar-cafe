@@ -12,3 +12,13 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+:root{
+  --sbw: 0px;
+  --headerH: 72px; /* default, JS aniq qilib beradi */
+}
+
+/* Modal ochilganda layout siljimasin */
+html { scrollbar-gutter: stable; }
+.modal-open { overflow: hidden; padding-right: var(--sbw); }
+#siteHeader { padding-right: var(--sbw); }
