@@ -85,7 +85,7 @@ function makeCatBtn(cat, variant){
   } else {
     // mobile chips
     b.className =
-      "shrink-0 px-3 py-1.5 rounded-full border transition text-xs text-[13px] " +
+      "shrink-0 px-6 py-4 rounded-full border transition text-xs text-[18px] " +
       (isActive
         ? "bg-[#023D3B] text-white border-[#023D3B]"
         : "bg-white text-[#171717] border-black/15 hover:border-black/25");
