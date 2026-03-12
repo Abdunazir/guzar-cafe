@@ -1,17 +1,14 @@
-/* =========================
-   API CONFIG (Google Apps Script WebApp URL)
-========================= */
-export const API_URL =
-  "https://script.google.com/macros/s/AKfycbyeLKJ8Cf2qPU6y6GNdtNyHnH5i2E-AUC6oZHP_4SB2kNDD4lC-01MdlhCpfCwh1XT2/exec";
+import { createClient } from "https://esm.sh/@supabase/supabase-js";
 
-/* =========================
-   HELPERS
-========================= */
+const supabaseUrl = "https://poheyztjgtrlqkngrztx.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBvaGV5enRqZ3RybHFrbmdyenR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMxNjk5NzUsImV4cCI6MjA4ODc0NTk3NX0.vh5ykZmyDvnhlge-3PHALf2lIO_XOvCw9WeiNq-GSUk";
+
+export const supabase = createClient(supabaseUrl, supabaseKey);
+
 export function normalizeImageUrl(url) {
   const u = String(url ?? "").trim();
   if (!u) return "./assets/placeholder.jpg";
-  if (/\.(jpg|jpeg|png|webp)$/i.test(u)) return u;
-  return "./assets/placeholder.jpg";
+  return u;
 }
 
 export function formatPrice(value) {
@@ -32,25 +29,21 @@ export function escapeHtml(s) {
     .replaceAll("'", "&#039;");
 }
 
-/* =========================
-   FETCH
-========================= */
 export async function fetchMenu() {
-  // GAS ba’zan redirect qiladi — follow default, lekin shundoq ham yozib qo‘ydik
-  const res = await fetch(API_URL, {
-    method: "GET",
-    redirect: "follow",
-    cache: "no-store",
-  });
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
 
-  if (!res.ok) throw new Error("API error: " + res.status);
+  if (error) {
+    console.error("Supabase error:", error);
+    throw error;
+  }
 
-  const json = await res.json();
-  return Array.isArray(json.data) ? json.data : [];
+  return data || [];
 }
 
-/* Sheetda id bo‘lmasa — o‘zimiz yasaymiz */
 export function makeId(item, index) {
-  const cat = String(item?.category ?? "").trim() || "cat";
-  return `${cat}-${index}`;
+  return item?.id ? String(item.id) : `item-${index}`;
 }
