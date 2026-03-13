@@ -1,12 +1,16 @@
-import { fetchMenu, makeId, normalizeImageUrl, formatPrice, escapeHtml } from "./api.js";
+import { fetchMenu, fetchPhoneSetting, makeId, normalizeImageUrl, formatPrice, escapeHtml } from "./api.js";
 
 /* DOM */
 const elCatList = document.getElementById("catList");
-const elCatRow = document.getElementById("catRow");
-const elCatGrid = document.getElementById("catGrid");
 const elGrid = document.getElementById("grid");
 const elStatus = document.getElementById("status");
 const elTitle = document.getElementById("activeTitle");
+const elWelcomeBlock = document.getElementById("welcomeBlock");
+const elCatMobileGridWrap = document.getElementById("catMobileGridWrap");
+const elCatMobileGrid = document.getElementById("catMobileGrid");
+const elCatMobileRowWrap = document.getElementById("catMobileRowWrap");
+const elCatMobileRow = document.getElementById("catMobileRow");
+const elNavPhone = document.getElementById("navPhone");
 
 /* Modal DOM */
 const elModal = document.getElementById("modal");
@@ -23,10 +27,6 @@ let all = [];
 let categories = [];
 let activeCat = "";
 
-function isTabletView() {
-  return window.matchMedia("(min-width: 768px) and (max-width: 1023px)").matches;
-}
-
 /* INIT */
 init();
 
@@ -42,12 +42,16 @@ async function init() {
 
     categories = [...new Set(all.map(x => String(x.category ?? "").trim()).filter(Boolean))];
 
+    // mobile + tablet: boshida category tanlanmagan
+    // desktop: birinchi category avtomatik
     activeCat = window.innerWidth < 1024 ? "" : (categories[0] || "");
-    elTitle.textContent = "Menyu";
+
+    updateTitle();
     elStatus.textContent = "";
 
     renderCategories();
     renderGrid();
+    await loadPhoneNumber();
     bindModalEvents();
   } catch (e) {
     console.error(e);
@@ -55,48 +59,107 @@ async function init() {
   }
 }
 
+async function loadPhoneNumber() {
+  if (!elNavPhone) return;
+
+  const { data, error } = await fetchPhoneSetting();
+
+  if (error || !data?.value) return;
+
+  const phoneText = data.value.trim();
+  const phoneHref = "tel:" + phoneText.replace(/\s+/g, "");
+
+  elNavPhone.textContent = phoneText;
+  elNavPhone.href = phoneHref;
+}
+
+/* HELPERS */
+function updateTitle() {
+  elTitle.textContent = "Taomnoma";
+
+  if (!elWelcomeBlock) return;
+
+  if (activeCat) {
+    elWelcomeBlock.classList.add("hidden");
+  } else {
+    elWelcomeBlock.classList.remove("hidden");
+  }
+}
+
+
 /* CATEGORIES */
 function renderCategories() {
   if (elCatList) elCatList.innerHTML = "";
-  if (elCatRow) elCatRow.innerHTML = "";
-  if (elCatGrid) elCatGrid.innerHTML = "";
+  if (elCatMobileGrid) elCatMobileGrid.innerHTML = "";
+  if (elCatMobileRow) elCatMobileRow.innerHTML = "";
 
+  // desktop sidebar har doim ishlaydi
   categories.forEach((cat) => {
     if (elCatList) elCatList.appendChild(makeCatBtn(cat, "desktop"));
-    if (elCatRow) elCatRow.appendChild(makeCatBtn(cat, "mobile"));
-    if (elCatGrid) elCatGrid.appendChild(makeCatBtn(cat, "tablet"));
   });
+
+  // mobile/tablet behavior
+  if (window.innerWidth < 1024) {
+    if (!activeCat) {
+      // grid ko‘rinish
+      if (elCatMobileGridWrap) elCatMobileGridWrap.classList.remove("hidden");
+      if (elCatMobileRowWrap) elCatMobileRowWrap.classList.add("hidden");
+
+      categories.forEach((cat) => {
+        if (elCatMobileGrid) elCatMobileGrid.appendChild(makeCatBtn(cat, "mobileGrid"));
+      });
+    } else {
+      // scroll row ko‘rinish
+      if (elCatMobileGridWrap) elCatMobileGridWrap.classList.add("hidden");
+      if (elCatMobileRowWrap) elCatMobileRowWrap.classList.remove("hidden");
+
+      categories.forEach((cat) => {
+        if (elCatMobileRow) elCatMobileRow.appendChild(makeCatBtn(cat, "mobileRow"));
+      });
+    }
+  } else {
+    // desktopda ikkalasini ham yashiramiz
+    if (elCatMobileGridWrap) elCatMobileGridWrap.classList.add("hidden");
+    if (elCatMobileRowWrap) elCatMobileRowWrap.classList.add("hidden");
+  }
 }
 
 function makeCatBtn(cat, variant) {
   const b = document.createElement("button");
-  const isActive = cat === activeCat;
+  const isActive =
+    String(cat).trim().toLowerCase() === String(activeCat || "").trim().toLowerCase();
 
   if (variant === "desktop") {
     b.className =
-      "w-full text-left px-4 py-3 rounded-2xl border transition " +
+      "w-full text-left px-4 py-3 rounded-2xl border transition-all duration-300 " +
       (isActive
         ? "bg-[#1C524E] text-white border-[#1C524E] font-semibold"
         : "bg-white border-black/10 hover:border-black/20 text-[#171717]");
-  } else if (variant === "mobile") {
+  } else if (variant === "mobileGrid") {
+    // tanlanmagan paytdagi grid
     b.className =
-  "shrink-0 px-4 py-2 rounded-full border transition text-sm duration-300 " +
-  (isActive
-    ? "bg-[#1C524E] text-white border-[#1C524E]"
-    : "bg-white text-[#171717] border-black/15 hover:border-black/25");
-  } else {
-    b.className =
-      "w-full max-w-[160px] px-4 py-3 rounded-2xl border text-sm md:text-base transition " +
+      "w-full px-4 py-3 rounded-2xl border text-sm font-medium transition-all duration-300 " +
       (isActive
-        ? "bg-[#1C524E] text-white border-[#1C524E] font-semibold"
-        : "bg-white border-black/10 hover:border-black/25 text-[#171717]");
+        ? "bg-[#1C524E] text-white border-[#1C524E]"
+        : "bg-white text-[#171717] border-black/10 hover:border-black/20");
+  } else {
+    // tanlangandan keyingi scroll row
+    b.className =
+      "shrink-0 px-4 py-2 rounded-full border text-sm font-medium transition-all duration-300 whitespace-nowrap " +
+      (isActive
+        ? "bg-[#1C524E] text-white border-[#1C524E]"
+        : "bg-white text-[#171717] border-black/10 hover:border-black/20");
   }
 
   b.textContent = cat;
 
   b.addEventListener("click", () => {
-    activeCat = cat;
-    elTitle.textContent = "Menyu";
+    activeCat =
+      String(activeCat || "").trim().toLowerCase() === String(cat).trim().toLowerCase()
+        ? ""
+        : cat;
+
+    updateTitle();
     renderCategories();
     renderGrid();
   });
@@ -106,10 +169,11 @@ function makeCatBtn(cat, variant) {
 
 /* GRID */
 function renderGrid() {
+  // mobile + tablet: tanlanmaguncha mahsulot chiqmasin
   if (window.innerWidth < 1024 && !activeCat) {
-  elGrid.innerHTML = "";
-  return;
-}
+    elGrid.innerHTML = "";
+    return;
+  }
 
   const items = all.filter(
     x => String(x.category ?? "").trim().toLowerCase() === String(activeCat ?? "").trim().toLowerCase()
@@ -133,11 +197,11 @@ function renderGrid() {
     const card = document.createElement("article");
     card.className =
       "group bg-white rounded-3xl border border-black/12 overflow-hidden " +
-      "transition-all duration-500 ease-out will-change-transform hover:-translate-y-1 hover:shadow-soft";;
+      "transition-all duration-700 ease-out will-change-transform hover:-translate-y-1 hover:shadow-soft";
 
     card.innerHTML = `
       <div class="relative overflow-hidden">
-        <img class="w-full aspect-[4/3] object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        <img class="w-full aspect-[4/3] object-cover transition-transform duration-700 ease-out group-hover:scale-105"
              src="${img}" alt="${escapeHtml(item.name || "")}"
              onerror="this.src='./assets/placeholder.jpg'">
       </div>
@@ -157,7 +221,7 @@ function renderGrid() {
 
         <div class="mt-3">
           <button
-            class="w-full inline-flex items-center justify-center px-3 py-2 rounded-full bg-[#1C524E] text-white font-semibold text-[13px] md:text-sm hover:opacity-90"
+            class="w-full inline-flex items-center justify-center px-3 py-2 rounded-full bg-[#1C524E] text-white font-semibold text-[13px] md:text-sm hover:opacity-90 transition duration-300"
             data-open-modal="1"
             data-id="${encodeURIComponent(item._id)}"
           >
@@ -217,7 +281,20 @@ function closeModal() {
 
 /* HEADER HEIGHT */
 setHeaderHeight();
-window.addEventListener("resize", setHeaderHeight);
+window.addEventListener("resize", () => {
+  setHeaderHeight();
+
+  // ekran o‘lchami o‘zgarsa:
+  // desktopga o‘tsa va activeCat bo‘sh bo‘lsa birinchi categoryni ochamiz
+  if (window.innerWidth >= 1024 && !activeCat && categories.length) {
+    activeCat = categories[0];
+  }
+
+  // mobile/tabletga qaytsa title/grid update qilamiz
+  updateTitle();
+  renderCategories();
+  renderGrid();
+});
 
 function setHeaderHeight() {
   const header = document.getElementById("siteHeader");

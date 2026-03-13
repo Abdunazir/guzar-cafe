@@ -45,7 +45,7 @@
         </div>
       </a>
 
-      <a class="font-semibold" href="tel:+998999011206">+998 99 901-12-06</a>
+      <a id="navPhone" class="font-semibold" href="tel:+998999011206">+998 99 901-12-06</a>
     </div>
   </header>
 
@@ -60,21 +60,28 @@
 
   <!-- MAIN -->
   <main class="max-w-6xl mx-auto px-4 py-6">
-    <!-- title -->
+    <!-- Welcome -->
+   <div id="welcomeBlock" class="text-center mb-5">
+  <h1 class="text-xl md:text-2xl font-semibold text-title">Guzar cafega xush kelibsiz!</h1>
+  <p class="text-sm text-muted mt-1">Mazali taomlarimizdan tanlang</p>
+</div>
+
+
+    <!-- Dynamic title -->
     <div class="mb-4 text-center">
-      <h1 id="activeTitle" class="text-xl md:text-2xl font-semibold text-title">Menyu</h1>
+      <h2 id="activeTitle" class="text-lg md:text-2xl font-semibold text-title">Menyu</h2>
       <div id="status" class="text-sm text-muted mt-1"></div>
     </div>
 
-    <!-- MOBILE categories -->
-    <div class="md:hidden">
-      <div id="catRow" class="no-scrollbar flex gap-2 overflow-x-auto pb-3"></div>
-    </div>
+ <!-- MOBILE + TABLET: category tanlanmaganida grid -->
+<div id="catMobileGridWrap" class="lg:hidden mb-6">
+  <div id="catMobileGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+</div>
 
-    <!-- TABLET categories -->
-    <div class="hidden md:block lg:hidden">
-      <div id="catGrid" class="grid grid-cols-3 gap-3 justify-items-center mb-6"></div>
-    </div>
+<!-- MOBILE + TABLET: category tanlanganda scroll row -->
+<div id="catMobileRowWrap" class="hidden lg:hidden mb-6">
+  <div id="catMobileRow" class="no-scrollbar flex gap-2 overflow-x-auto pb-2"></div>
+</div>
 
     <!-- CONTENT -->
     <div class="lg:grid lg:grid-cols-[220px_1fr] gap-6 items-start">

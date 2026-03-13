@@ -47,3 +47,13 @@ export async function fetchMenu() {
 export function makeId(item, index) {
   return item?.id ? String(item.id) : `item-${index}`;
 }
+
+export async function fetchPhoneSetting() {
+  const { data, error } = await supabase
+    .from("settings")
+    .select("value")
+    .eq("key", "phone")
+    .maybeSingle();
+
+  return { data, error };
+}
